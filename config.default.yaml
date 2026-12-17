@@ -73,10 +73,10 @@ claude:
   # mode, session capture, read-only vs write posture) is built by the runner — see the canonical
   # procedure in skills/using-devflow/references/cross-tool-runner.md.
   reviewer:
-    model: "opus"                    # alias: opus → claude-opus-4-6
+    model: "opus"                    # CLI alias — resolves to the current Opus model
     effort: "max"                    # --effort max (thorough reviews)
   implementer:
-    model: "sonnet"                  # alias: sonnet → claude-sonnet-4-6
+    model: "sonnet"                  # CLI alias — resolves to the current Sonnet model
     effort: "high"                   # --effort high (fast implementation)
   session_reuse: true
 
@@ -139,8 +139,9 @@ review_personas:
   # Which personas to spawn for internal multi-persona review.
   # External review always uses the single generalist prompt.
   # Three by default: in practice these are the lenses that find defects rather than
-  # preferences. readability / performance / conservator are still supported — add them back
-  # here when a changeset actually calls for that lens.
+  # preferences. readability / performance are still supported — add them back here when a
+  # changeset calls for that lens. `conservator` is added automatically for a code review whose
+  # pinned scope adds or changes templates or styles — see review-personas.md, "UI changesets".
   personas:
     - architect                       # Martin Fowler — design, patterns, SOLID
     - security                        # Ethical Hacker — OWASP, injection, auth
