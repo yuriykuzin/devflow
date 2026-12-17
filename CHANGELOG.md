@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-16
+
 ### Added
 
 - `checks.commands` config key and `scripts/devflow-runner.sh checks run [--config <json>] [--base <sha>]`:
@@ -26,6 +28,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   NOT_REPRODUCED; Important / Nit / Pre-existing, the last only with evidence the behaviour
   existed at the base, not by `git blame` alone). Only CONFIRMED + Important findings block;
   the rest are listed in "Not actioned" with a new `Verifier` column. Review and implement only.
+- UI changesets: a code review whose pinned scope adds or changes templates or styles gets one
+  extra reviewer call — the `conservator` persona on the default path, a `ui-consistency` lens
+  on the bound-reviewer path. The rule lives once in `review-personas.md` ("UI changesets"). Plan
+  reviews check a UI reference table (screen → existing screen to mirror → components to reuse)
+  instead of running an extra lens.
+- Deliverable check (`review-personas.md`): one reviewer per path (the `qa` persona (or the first enabled persona when `qa` is off), the external
+  reviewer, the bound reviewer) also checks the finished changeset against its stated goal —
+  requirements delivered, user-facing text through the project's i18n, nothing built beyond the
+  goal, plan-vs-delivered deltas.
 
 ### Changed
 
@@ -47,6 +58,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - devflow-run's `revision_reviewed` now comes from the phase that reviewed last (`final-review`
   unless Phase 3 was skipped).
 - No edits after the final review round: the prose wording pass moves into the last fix wave.
+- devflow-implement on the default path stops the execution skill after its last task: that
+  skill's own whole-branch final review and branch-finishing step no longer run before devflow's
+  review of the same changeset. Its rulings and parked findings are carried into devflow's
+  review brief. Per-task reviews are unchanged.
+- Persona model and effort are documented in one place (`review_personas.persona_tiers`); skill
+  text no longer repeats the values. The re-review rule ("every persona re-runs with a delta
+  brief") is stated once in `review-personas.md`. No behaviour change in either.
 
 ### Fixed
 
@@ -70,6 +88,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   written atomically, `--deploy` no longer deletes the cache before installing, old version
   directories are pruned only after the registry points at the new one, and `--status` warns
   about a registry path missing on disk.
+- devflow-run no longer tells the user to install superpowers first; it continues with the
+  native fallback, as `using-devflow` already documented. Stale model-alias comments removed.
 
 ## [0.2.0] - 2026-09-24
 

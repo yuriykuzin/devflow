@@ -407,7 +407,7 @@ bound, per `effective-roles.json`) and Step 4's result contract — do not invok
 again on the same reviewed deliverable.
 
 Otherwise, **invoke the `devflow:review` skill.** This skill handles:
-- Internal code review (superpowers)
+- Internal multi-persona review
 - External cross-tool review
 - Combined report
 
@@ -574,7 +574,7 @@ Save to `<output_dir>/YYYY-MM-DD-<feature>-report.md`.
 | External tool timeout | ~8–10 min hard-cap (`run-external`'s internal poll loop) → kill, surface last event, escalate |
 | Plan file not found (Phase 2) | Ask user for path |
 | Config file invalid YAML | Use defaults, warn user |
-| Superpowers not installed | Tell user to install superpowers first |
+| Superpowers not installed | Continue with the native fallback (using-devflow, "Graceful degradation") and note it in the report |
 
 ## Key Rules
 
@@ -584,7 +584,7 @@ Save to `<output_dir>/YYYY-MM-DD-<feature>-report.md`.
 - **Don't auto-commit** — changes stay in working directory
 - **Report everything** — save reports for audit trail
 - **Superpowers skills do the heavy lifting** — devflow orchestrates between tools
-- **Model tiers matter** — reviewer effort ≥ implementer (claude: `max` review / `high` impl; codex: `high` for both)
+- **Model tiers matter** — reviewer effort ≥ implementer; the values come from config
 - **RUN_DIR is deterministic per project** (a hash of the repo root under `$HOME/.devflow/run` — deliberately not `$TMPDIR`, a write-mode call's writable root; `DEVFLOW_RUN_HOME` overrides it, for the test harness); every phase reconstructs it with `bash "$RUNNER" dir` and shares its files (plan path, impl base, session ids) — no shell inheritance. Config is read from `.devflow.yaml` and passed to `run-external` as flags; the codex binary is resolved by the runner from trusted config only
 - **External calls are non-blocking** — `run-external` backgrounds its own child process and polls internally; no 2-min-timeout deaths. On Claude Code, launch the `run-external` call itself with the Bash tool's `run_in_background: true` rather than polling in a loop (see cross-tool-runner.md's async-execution guidance)
 - **Session reuse saves tokens** — ~20k tokens saved per resumed iteration

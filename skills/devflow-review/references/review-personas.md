@@ -74,6 +74,16 @@ single accuracy pass at the end.
   the model reads at runtime, a public API contract, a docstring that states an invariant callers
   rely on: these are code-adjacent, in scope for the loop, and block when wrong.
 
+## Deliverable check
+
+One reviewer per path also checks the finished changeset against its stated goal — the `qa` persona (the first enabled persona when `qa` is off), the external reviewer, and the bound reviewer. The goal is the plan when there is one, otherwise the user's request verbatim; with no stated goal, only the second bullet applies.
+
+- Goal met — every stated requirement or acceptance criterion is delivered. List planned-but-missing and delivered-but-unplanned items, and any planned number (lines removed, files touched) the result misses.
+- User-facing text — only if the project has an i18n mechanism: every string an end user sees goes through it, in every locale the project ships.
+- Nothing beyond the goal — name code, config keys, abstractions or files the goal does not need.
+
+The blocking test above applies to these findings like any other.
+
 ## Personas
 
 ### Config Key Mapping
@@ -179,8 +189,20 @@ better" never blocks.
 - Testing patterns — test file naming, fixture style, assertion patterns, describe/it structure match existing tests
 - API conventions — endpoint naming, response shape, status codes, pagination match existing endpoints
 - Logging/observability — log levels, message format, metric naming follow existing conventions
+- UI patterns (when the changeset has templates or styles) — the screen is built from the same components, layout wrappers, controls, classes and tokens as the closest existing screen; no hand-rolled card/list/form row/section title where a shared one exists; no native control where the app uses a library one; no UI block duplicated across apps. Name the reference screen you compared against; if no comparable screen exists, say so as a non-blocking finding.
 
 **Voice**: Conservative, evidence-based. Always cites specific existing code as the precedent. "In `src/users/service.ts` we use X pattern, but this new code uses Y." Doesn't impose external standards — only enforces what the project already does.
+
+### UI changesets
+
+Code phases only (implement, review), when the pinned scope adds or changes a screen's templates or styles (`*.html`, `*.scss`, `*.css`, `*.vue`, or markup in `*.tsx`/`*.jsx`; a logic-only `*.tsx`/`*.jsx` change does not count). It costs one extra reviewer call: reserve and close a pass for it like any other, and say so in the report.
+
+- Unbound path: add `conservator` to this run's personas even when the config omits it.
+- Bound path: make a second call to the bound reviewer with the UI-consistency lens below (CALL_ID suffix `-ui`; brief: the full scope and the plan's UI reference table when there is one (screen → existing screen to mirror → components to reuse)).
+
+A plan gets no extra lens or persona: every plan reviewer brief carries the UI reference table criterion instead (devflow-plan, review prompt item 5).
+
+**UI-consistency lens.** Review the screen against its named reference screen, not the diff against itself: open the reference template and styles first. Findings: a hand-rolled element where the reference uses a shared component or layout wrapper; a native control where the app has a library control; a visible element the reference lacks or a missing one it has (image, type label, status badge, section container, back navigation); the same UI block implemented twice in different apps; raw sizes/colours where tokens exist; a fix that patches a symptom of a wrong structure. Cite the precedent file:line. If the brief gives a side-by-side screenshot of the screen and its reference, open it and judge the pair; otherwise end with "look not compared". No reference in the brief: find the closest existing screen yourself (as the conservator does) and name it; if none exists, say so as a non-blocking finding.
 
 ---
 
@@ -199,10 +221,10 @@ command to run) and `{{REVIEW_FOCUS}}` with any user-specified focus area.
 > single-reviewer prompt (without persona instructions).
 
 ```
-You are a lead code reviewer. You MUST spawn parallel sub-agents to review the
+You are a lead code reviewer. Spawn parallel sub-agents to review the
 code from multiple perspectives, then synthesize their findings.
 
-IMPORTANT: Spawn each reviewer as an independent sub-agent running in parallel.
+Spawn each reviewer as an independent sub-agent running in parallel.
 Each sub-agent receives the full review content and returns structured findings.
 
 ## Sub-agents to spawn
@@ -276,4 +298,4 @@ concerns:
 - **Junior Dev**: Is the plan clear enough to implement without ambiguity?
 - **Performance Hawk**: Scalability concerns in proposed approach
 - **QA Devil's Advocate**: Testability, missing acceptance criteria, gaps in test plan
-- **Codebase Conservator**: Does the plan follow existing project patterns? Will implementation create inconsistencies?
+- **Codebase Conservator**: Does the plan follow existing project patterns? Will implementation create inconsistencies? For every new or changed screen the plan must carry a UI reference table (screen → existing screen to mirror → components to reuse); a missing or empty row blocks.
