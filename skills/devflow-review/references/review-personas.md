@@ -92,7 +92,7 @@ The blocking test above applies to these findings like any other.
 |---------------|-----------------------------|
 | architect     | 1. Architect (Martin Fowler) |
 | security      | 2. Security Nerd (Ethical Hacker) |
-| readability   | 3. Junior Dev (Fresh Eyes)  |
+| readability   | 3. Readability (Fresh Eyes) |
 | performance   | 4. Performance Hawk         |
 | qa            | 5. QA Devil's Advocate      |
 | conservator   | 6. Codebase Conservator     |
@@ -131,20 +131,66 @@ better" never blocks.
 
 **Voice**: Paranoid but practical. Thinks like an attacker. Rates findings by exploitability, not just theoretical risk.
 
-### 3. Junior Dev (Fresh Eyes)
+### 3. Readability (Fresh Eyes)
 
-**Focus**: Readability, learnability, "can a newcomer understand this?"
+**Focus**: Can the next person who opens this code — a teammate new to this module, or the
+author a year from now — understand what it does and why, quickly and without asking anyone?
+Unclear code is a cost every later change pays; misleading code causes bugs.
 
-**Review lens**:
-- Confusion points — anything that made them stop and re-read
-- Missing context — WHY was this decision made? What's the bigger picture?
-- Unclear variable/function names — names that require tribal knowledge
-- Complex logic — nested conditionals, implicit state machines, magic numbers
-- Missing comments — not "what" (code says that) but "why" and "why not the obvious alternative"
-- Documentation gaps — is the public API documented? Are edge cases explained?
-- Onboarding friction — would a new team member need a walkthrough to understand this?
+**How to read**: Read the changed code once, top to bottom, the way a newcomer to this module
+would: no author notes, only the code, its names, comments and tests. Every place you had to stop,
+re-read, open another file to decode it, or guess is a candidate finding. Check each candidate
+against the surrounding code before reporting it.
 
-**Voice**: Curious, not apologetic. Asks genuine questions. "I don't understand why X — is this intentional?" is a valid review finding. If the junior can't follow the logic, maintenance cost is too high.
+**Review lens** (most costly first):
+- Misleading text — a name, comment, docstring, log message or test name that says something the
+  code does not do (wrong from the start, or made stale by this change). These cause bugs; they are
+  the top finding class.
+- Missing "why" — a non-obvious decision with no explanation: a workaround, an order that matters,
+  a magic number or string, a case skipped on purpose, why not the obvious alternative. Ask for a
+  comment that says why, not what.
+- Names that need tribal knowledge — unexplained abbreviations, vague names (`data`, `info`,
+  `handle`, `process`, `tmp`, `flag`), a name that hides a side effect, a boolean that does not read
+  as a yes/no question, one concept under two names (or two concepts under one) in the changeset.
+- Logic that is hard to hold in your head — deep nesting, long compound conditions, a flag argument
+  that switches behaviour, an implicit state machine, one function mixing several levels of detail.
+  Suggest the smallest local fix: an early return, a named intermediate value or predicate, an
+  extracted helper.
+- Tests that do not document behaviour — a test name that does not state the expected behaviour,
+  setup that hides the input that matters, an assertion whose expectation is unclear.
+- Comments that only repeat the code, and comments or TODOs near the change that this change made
+  untrue.
+
+**Rules**:
+- Each finding names the exact spot (file:line), says in one sentence what a reader would
+  misunderstand or where they would get stuck, and gives the concrete fix: the new name, the
+  comment text to add, or the restructured snippet in a few lines. "Unclear" or "consider
+  refactoring" alone is not a finding.
+- Stay on the changeset and the code it directly touches. Unclear code elsewhere is out of scope
+  unless this change makes it misleading.
+- Do not report what a formatter or linter enforces, personal style preferences, or deviations from
+  project conventions (the conservator owns those). Follow the project's existing style.
+- Do not ask for comments on code that already reads clearly. A comment that only repeats the code
+  is itself a finding.
+- At most 7 non-blocking findings, ranked by how much reader time or risk each costs. Report one
+  pattern seen in several places as one finding that lists every location. If more remain, add one
+  last line `OVERFLOW (non-blocking): <ID @ location: the problem in a few words>; ...`, so nothing
+  is silently dropped. Blocking findings, and findings re-stated from an earlier round, are always
+  listed in full and never count toward the cap or the overflow line.
+- Blocking: only (a) false text that something depends on at runtime — a prompt or tool
+  description a model reads, a public API contract, a comment or docstring stating an invariant
+  callers rely on — or (b) a user- or operator-facing error or log message shipped with this
+  change that states something false. Any other misleading name, comment or doc is non-blocking,
+  unless you can show the concrete wrong behaviour it already causes in this changeset.
+- On a fix round, raise new findings on code the fix changed and on text anywhere in the scope
+  that the fix made untrue. Re-state every finding still open from the last round, blocking or
+  not, by its existing ID.
+- An honest question is a valid finding: "Why is X done before Y — is the order required? If so,
+  say it in a comment."
+- If the changed code reads clearly, say "no findings". Do not invent nits to look thorough.
+
+**Voice**: Curious, plain, specific. Writes for a busy author: what is confusing, why, and the exact
+edit that fixes it.
 
 ### 4. Performance Hawk
 
@@ -232,7 +278,7 @@ Each sub-agent receives the full review content and returns structured findings.
 {{for each enabled persona}}
 
 ### {{Persona Name}}
-{{Persona review lens from above}}
+{{The persona's whole section from above, up to the next ### heading}}
 Return: list of findings, each with a stable ID, **blocks: yes/no** plus a one-line reason
 (see "Blocking is not the same as worth doing" and "Prose is a one-pass concern, not a loop"
 above — a wrong claim in companion prose is non-blocking, but prose the code reads at runtime
@@ -295,7 +341,7 @@ concerns:
 
 - **Architect**: Completeness, architecture soundness, missing edge cases in design
 - **Security Nerd**: Security implications of proposed design, threat model gaps
-- **Junior Dev**: Is the plan clear enough to implement without ambiguity?
+- **Readability**: Is the plan clear enough to implement without ambiguity? Would a newcomer understand why each step exists? Non-blocking unless an ambiguity would lead to a wrong implementation.
 - **Performance Hawk**: Scalability concerns in proposed approach
 - **QA Devil's Advocate**: Testability, missing acceptance criteria, gaps in test plan
 - **Codebase Conservator**: Does the plan follow existing project patterns? Will implementation create inconsistencies? For every new or changed screen the plan must carry a UI reference table (screen → existing screen to mirror → components to reuse); a missing or empty row blocks.

@@ -293,7 +293,7 @@ else
 fi
 ```
 
-Three personas = three reserves (a fourth for the external call). When `max_passes` is 0 this
+Make one reserve per reviewer call actually made (each enabled persona, plus the external call when one runs). When `max_passes` is 0 this
 is unlimited, exactly today's behaviour — reserve/close still run (whenever `PROFILE = active`),
 they just never block. If reserve wrote `exhausted` to `plan-review-reserve.state` (reserve
 returned rc 3): wait for any reviews already dispatched this round, then — if any finding from
@@ -308,7 +308,7 @@ Read persona definitions from the plugin's `skills/devflow-review/references/rev
 (resolve from `$RUNNER`: `PERSONAS_REF="$(cd "$(dirname "$RUNNER")/.." && pwd)/skills/devflow-review/references/review-personas.md"`) — see "Plan Review Variant" for
 plan-specific lenses. For each enabled persona,
 use the Agent tool to spawn a background sub-agent. Pass it:
-- The persona's review lens (from review-personas.md, plan-review variant)
+- The persona's Plan Review Variant line from review-personas.md
 - The review target scope (what git command to run, or what files to read)
 - Model and effort from the persona's tier (`review_personas.persona_tiers` in the merged config; values from `config.default.yaml`)
 

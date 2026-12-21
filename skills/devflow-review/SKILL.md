@@ -292,7 +292,7 @@ confirmation", not "open", for this rule. Any reserve exit other than 0 or 3 (bu
 1. Read persona definitions from the plugin's `skills/devflow-review/references/review-personas.md` (resolve from `$RUNNER`: `PERSONAS_REF="$(cd "$(dirname "$RUNNER")/.." && pwd)/skills/devflow-review/references/review-personas.md"`)
 2. Read `review_personas.personas` and `review_personas.persona_tiers` from config
 3. For each enabled persona, use the Agent tool to spawn a background sub-agent. Pass it:
-   - The persona's review lens (from review-personas.md)
+   - The persona's full section from review-personas.md (its whole section, up to the next ### heading)
    - The prose one-pass rule and its runtime-prose exception (review-personas.md, "Prose is a
      one-pass concern, not a loop") — so no persona loops on companion prose, and none waves
      through prose the code reads at runtime

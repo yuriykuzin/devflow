@@ -400,7 +400,7 @@ relabel it as exhaustion.
 Read persona definitions from the plugin's `skills/devflow-review/references/review-personas.md`
 (resolve from `$RUNNER`: `PERSONAS_REF="$(cd "$(dirname "$RUNNER")/.." && pwd)/skills/devflow-review/references/review-personas.md"`).
 For each enabled persona, use the Agent tool to spawn a background sub-agent. Pass it:
-- The persona's review lens (from review-personas.md)
+- The persona's full section from review-personas.md (its whole section, up to the next ### heading)
 - The review target scope (what git command to run, or what files to read). Append the same `CHECKS_BRIEF` text (built in Step 4b) after the scope.
 - `$RUN_DIR/impl-review-ledger.txt` if non-empty (the rulings and open findings carried from execution)
 - Model and effort from the persona's tier (`review_personas.persona_tiers` in the merged config; values from `config.default.yaml`)
