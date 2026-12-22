@@ -57,6 +57,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   the external call. `$RUN_DIR/impl-reviewed.digest` is renamed `impl-review-reviewed.digest`.
 - devflow-run's `revision_reviewed` now comes from the phase that reviewed last (`final-review`
   unless Phase 3 was skipped).
+- The `readability` persona is rewritten around reader cost: misleading text, missing "why",
+  names that need tribal knowledge, cognitive load, tests as documentation. Each finding names a
+  concrete fix. At most 7 non-blocking findings are listed in full, the rest in one `OVERFLOW`
+  line. Only false text read at runtime, or a false user- or operator-facing message, blocks.
+- Plan, implement and review briefs hand each persona its whole section of `review-personas.md`,
+  so its rules reach the sub-agent. devflow-plan reserves one pass per reviewer call actually made.
 - No edits after the final review round: the prose wording pass moves into the last fix wave.
 - devflow-implement on the default path stops the execution skill after its last task: that
   skill's own whole-branch final review and branch-finishing step no longer run before devflow's
