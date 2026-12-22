@@ -151,10 +151,10 @@ backend: claude           # codex | claude — change this one line to switch
 
 claude:
   reviewer:
-    model: "opus"          # alias for claude-opus-4-6
+    model: "opus"          # CLI alias — current Opus model
     effort: "max"          # --effort max (thorough reviews)
   implementer:
-    model: "sonnet"        # alias for claude-sonnet-4-6
+    model: "sonnet"        # CLI alias — current Sonnet model
     effort: "high"         # --effort high (fast implementation)
   session_reuse: true
 
